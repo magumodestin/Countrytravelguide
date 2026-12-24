@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.countrytravelguide.twa",
+        "sha256_cert_fingerprints": ["78:B6:7E:F9:BF:03:40:9D:BE:5C:4E:5F:EB:8C:73:02:08:D2:BC:DF:19:56:BC:E5:2D:23:A9:63:3C:DC:10:B6"]
+      }
+    }]

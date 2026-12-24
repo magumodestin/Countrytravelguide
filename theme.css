@@ -1,0 +1,389 @@
+/* =====================================================================
+   FarmLink-style theme: white cards, soft mint background, green buttons,
+   rounded corners. Loaded AFTER home.css so it overrides the old colours.
+   ===================================================================== */
+:root {
+    /* Teal = look of the page (headers, clocks, cards, table) */
+    --green: #0d9488;
+    --green-dark: #0f766e;
+    --green-soft: #ccfbf1;
+    --mint: #f0fdfa;
+    --ink: #134e4a;
+    --line: #e5e7eb;
+    /* Ocean blue = every button */
+    --btn: #2563eb;
+    --btn-dark: #1d4ed8;
+    --btn-soft: #dbeafe;
+    --btn-shadow: rgba(37, 99, 235, 0.35);
+    --primary-color: #0d9488;
+    --header-bg: #ffffff;
+    --section-bg: #ffffff;
+    --link-color: #134e4a;
+}
+/* Dark mode: deep teal-black surfaces, light teal text, brighter blue buttons */
+body.dark-mode {
+    --green: #2dd4bf;
+    --green-dark: #14b8a6;
+    --btn: #3b82f6;
+    --btn-dark: #2563eb;
+    --btn-soft: #1e3a5f;
+    --btn-shadow: rgba(59, 130, 246, 0.4);
+    --primary-color: #2dd4bf;
+    --header-bg: #0f1f1e;
+    --section-bg: #112422;
+    --link-color: #ccfbf1;
+}
+
+body { font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* soft mint wash over the picture/video instead of the dark overlay */
+/* Light mode: no overlay. Dark mode: a dark tint only (no white). */
+.video-overlay { background: transparent; } /* no white wash: the video / cover image shows at full clarity */
+body.dark-mode .video-overlay { background: rgba(3, 14, 13, 0.6); }
+
+/* Let the cover image (imgs/cover.jpg) or the video show through in both modes.
+   A solid body colour used to paint on top of them, especially in dark mode. */
+body, body.dark-mode, .dark-mode { background-color: transparent; }
+
+h1 { color: var(--ink); }
+.red-title { color: var(--ink); }
+.red-divider { border-top: 3px solid var(--green); border-radius: 3px; }
+h2, section h2, section h3, .contact-heading { color: var(--ink) !important; }
+b { color: var(--green); }
+body.dark-mode h1, body.dark-mode h2, body.dark-mode section h2,
+body.dark-mode section h3, body.dark-mode .contact-heading { color: #99f6e4 !important; }
+
+/* ---------- header / nav ---------- */
+header { background: #fff; color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+nav ul li a { color: var(--ink); border-radius: 8px; }
+nav ul li a:hover { background: var(--green-soft); }
+body.dark-mode header { background: #0f1f1e; box-shadow: 0 1px 0 #1d3b38; }
+body.dark-mode nav ul li a { color: #ccfbf1; }
+body.dark-mode nav ul li a:hover { background: #17403c; }
+
+/* ---------- every button: green, rounded ---------- */
+.nav-continent-btn,
+.continent-btn,
+#show-table-btn,
+.antarctica-more a {
+    background: var(--btn);
+    color: #fff;
+    border-radius: 10px;
+}
+.nav-continent-btn:hover,
+.continent-btn:hover,
+#show-table-btn:hover,
+.antarctica-more a:hover { background: var(--btn-dark); }
+
+.menu-toggle,
+.search-toggle,
+.toggle-theme,
+#scroll-down-btn,
+#back-to-top-btn {
+    background: var(--btn);
+    color: #fff;
+    box-shadow: 0 6px 16px var(--btn-shadow);
+}
+.menu-toggle:hover,
+.search-toggle:hover,
+.toggle-theme:hover,
+#scroll-down-btn:hover,
+#back-to-top-btn:hover { background: var(--btn-dark); }
+
+/* round floating buttons, like the green button in the FarmLink screenshot */
+.menu-toggle, .search-toggle { border-radius: 50%; }
+.toggle-theme, #scroll-down-btn, #back-to-top-btn {
+    width: 46px; height: 46px; padding: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+#back-to-top-btn[style*="block"] { display: flex !important; }
+#show-table-btn { font-weight: 700; }
+
+.country-search.active #countrySearch { border-color: var(--green); border-radius: 999px; }
+.dark-mode .country-search.active #countrySearch { border-color: #2dd4bf; }
+
+/* ---------- install button ---------- */
+.install-btn {
+    position: fixed; left: 20px; bottom: 20px; z-index: 1000;
+    background: var(--btn); color: #fff; border: none;
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    cursor: pointer; box-shadow: 0 6px 18px var(--btn-shadow);
+    transition: background .2s, transform .2s;
+}
+.install-btn:hover { background: var(--btn-dark); transform: translateY(-2px); }
+.install-btn[hidden] { display: none; }
+
+/* ---------- side menu ---------- */
+.table-of-contents { background: #fff; color: var(--ink); box-shadow: 6px 0 24px rgba(0, 0, 0, 0.15); }
+.table-of-contents a { color: var(--ink); }
+.table-of-contents a:hover { background: var(--green-soft); text-decoration: none; }
+.table-of-contents li { border-bottom: 1px solid var(--line); }
+.toc-section-title { color: var(--ink); }
+.toc-divider { border-top: 1px solid var(--line); }
+.table-of-contents .nav-continent-btn { color: #fff; }
+body.dark-mode .table-of-contents { background: #0f1f1e; color: #ccfbf1; }
+body.dark-mode .table-of-contents a, body.dark-mode .toc-section-title { color: #ccfbf1; }
+body.dark-mode .table-of-contents a:hover { background: #17403c; }
+body.dark-mode .table-of-contents li { border-bottom-color: #1d3b38; }
+
+/* ---------- continent popup ---------- */
+.continent-modal-box { border-radius: 16px; }
+.continent-modal-box h2 { color: var(--ink) !important; }
+body.dark-mode .continent-modal-box h2 { color: #99f6e4 !important; }
+
+/* ---------- white rounded cards ---------- */
+section, .about-section {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+body.dark-mode section, body.dark-mode .about-section { background: #112422; border-color: #1d3b38; }
+.country-list, .city-list {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+body.dark-mode .country-list, body.dark-mode .city-list { background: #112422; border-color: #1d3b38; }
+.digital-clock-container {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.digital-clock { color: var(--green); }
+.analog-clock { border-color: var(--green); }
+.clock-center { background-color: var(--green); }
+.contact-section, .contact-section { border: 1px solid var(--line); border-radius: 16px; }
+.contact-title { color: var(--green); }
+.flag-img { border: 1px solid var(--line); box-shadow: none; }
+
+marquee, .custom-marquee {
+    background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+}
+body.dark-mode marquee, body.dark-mode .custom-marquee { background: #112422; color: #ccfbf1; border-color: #1d3b38; }
+
+/* ---------- table ---------- */
+th { background: var(--green); color: #fff; }
+tbody tr:nth-child(even) td { background: var(--mint); }
+table { border: 1px solid var(--line); border-radius: 12px; }
+body.dark-mode th { background: var(--green-dark); }
+body.dark-mode td { background: #112422; }
+body.dark-mode tbody tr:nth-child(even) td { background: #143230; }
+
+/* ---------- main image slider ---------- */
+.image-gallery { border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+.navigation-button { background: #fff; color: var(--btn); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.navigation-button:hover { background: var(--btn-soft); }
+.image-text { background: rgba(0, 0, 0, 0.6); }
+
+/* ---------- Victoria Falls slider (inside the Zimbabwe section) ---------- */
+.vf-wrap { margin-top: 28px; }
+.vf-title { text-align: center; margin-bottom: 12px; }
+.vf-slider {
+    position: relative; width: 100%; max-width: 760px; margin: 0 auto;
+    aspect-ratio: 16 / 9; overflow: hidden; background: #0f172a;
+    border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+.vf-track, .vf-slide { position: absolute; inset: 0; }
+.vf-slide { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.vf-slide.active { opacity: 1; pointer-events: auto; }
+.vf-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vf-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 34px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); color: #fff;
+    font-size: 15px; text-align: center;
+}
+.vf-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border: none; border-radius: 50%;
+    background: #fff; color: var(--btn); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); z-index: 3;
+}
+.vf-btn:hover { background: var(--btn-soft); }
+.vf-prev { left: 10px; }
+.vf-next { right: 10px; }
+.vf-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; z-index: 3; }
+.vf-dot { width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.55); cursor: pointer; }
+.vf-dot.active { background: var(--btn); outline: 2px solid #fff; }
+
+@media (max-width: 600px) {
+    .vf-cap { font-size: 13px; padding-bottom: 30px; }
+    .install-btn { left: 12px; bottom: 12px; }
+}
+
+/* ---------- SVG icons on the round buttons ---------- */
+.btn-svg { width: 22px; height: 22px; display: block; }
+.toggle-theme .icon-sun { display: none; }
+body.dark-mode .toggle-theme .icon-moon { display: none; }
+body.dark-mode .toggle-theme .icon-sun { display: block; }
+
+/* ---------- hamburger menu: on every screen size ---------- */
+/* Start the list below the floating menu + search buttons so they never cover the first item */
+.table-of-contents { padding-top: 84px; }
+
+/* Big screens: the top header already shows Home / Destinations / Travel Visa Info / About / Contact
+   and Change Continent, so the side menu only lists the countries (and Email Us). */
+@media (min-width: 901px) {
+    .table-of-contents > .toc-section-title:first-child,
+    #tocChangeContinentBtn,
+    .toc-main-nav,
+    .toc-main-nav + .toc-divider { display: none; }
+}
+
+/* ===== Download app popup ===== */
+html.ai-lock { overflow: hidden; }
+.ai-backdrop[hidden] { display: none; }
+.ai-backdrop { position: fixed; inset: 0; z-index: 5000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ai-box { background: #fff; color: #0f172a; width: 100%; max-width: 500px; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; font-family: "Inter","Segoe UI",Roboto,Arial,sans-serif; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #e5e7eb; }
+.ai-head h2 { font-size: 19px; font-weight: 600; margin: 0; color: #0f172a !important; text-align: left; }
+.ai-close { background: none; border: none; font-size: 30px; line-height: 1; color: #64748b; cursor: pointer; padding: 0 4px; }
+.ai-close:hover { color: #0f172a; }
+.ai-body { padding: 16px 20px 20px; }
+.ai-lead { margin: 0 0 12px; font-size: 15px; color: #64748b; }
+.ai-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid #e5e7eb; border-radius: 12px; text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s; }
+a.ai-row:not(.ai-off):hover { border-color: var(--btn); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+.ai-off { cursor: default; }
+.ai-ico { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ai-android { background: #3ddc84; }
+.ai-android svg { fill: #fff; }
+.ai-ios { background: #111827; }
+.ai-win { background: #0078d4; }
+.ai-txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ai-txt b { font-size: 16px; color: #0f172a; }
+.ai-txt small { font-size: 14px; color: #64748b; }
+.ai-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; white-space: nowrap; }
+.ai-badge.ai-ok { background: #ccfbf1; color: #0f766e; }
+.ai-web { width: 100%; margin: 0 0 10px; padding: 11px; border: none; border-radius: 10px; background: var(--btn); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+.ai-web:hover { background: var(--btn-dark); }
+.ai-web[hidden] { display: none; }
+.ai-note { margin: 4px 0 0; font-size: 14px; color: #64748b; }
+body.dark .ai-box, body.dark-mode .ai-box { background: #112422; color: #e6fffb; }
+body.dark .ai-head, body.dark-mode .ai-head, body.dark .ai-row, body.dark-mode .ai-row { border-color: #1d3b38; }
+body.dark .ai-head h2, body.dark-mode .ai-head h2, body.dark .ai-txt b, body.dark-mode .ai-txt b { color: #e6fffb !important; }
+body.dark .ai-badge, body.dark-mode .ai-badge { background: #17403c; color: #99f6e4; }
+
+/* ---------- "Download App" button: dark pill like FarmLink ---------- */
+.install-btn {
+    background: #0f172a;
+    border: 1px solid #334155;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);
+}
+.install-btn:hover { background: #1e293b; }
+body.dark-mode .install-btn { background: #081615; border-color: #1f4f4a; }
+
+/* ---------- continent page, country guides, city photos, lightbox ---------- */
+.continent-page, .guide { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.cp-title { text-align: center; }
+.cp-intro, .cp-count { text-align: center; max-width: 800px; margin: 8px auto; }
+.cp-count { color: var(--green-dark); font-weight: 600; }
+.cp-region { margin: 26px 0 10px; border-bottom: 2px solid var(--green); padding-bottom: 4px; }
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.cp-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+    background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    transition: transform .15s, box-shadow .15s; font: inherit;
+}
+.cp-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14); background: var(--mint); }
+.cp-flag { width: 52px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #fff; }
+.cp-name { font-weight: 700; font-size: 17px; }
+.cp-cap { font-size: 13px; opacity: .8; }
+.cp-tag { font-size: 13px; line-height: 1.35; opacity: .9; }
+body.dark-mode .cp-card { background: #143230; color: #ccfbf1; border-color: #1d3b38; }
+body.dark-mode .cp-card:hover { background: #1b4541; }
+.search-hidden { display: none !important; }
+
+
+.guide-title { text-align: center; font-size: 30px; }
+.guide-top { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.guide-top .flag-img { margin: 0; flex: 0 0 auto; width: 120px; height: 80px; }
+.guide-intro { flex: 1 1 280px; margin: 0; line-height: 1.6; }
+.guide h3 { margin: 22px 0 6px; border-bottom: 2px solid var(--green); padding-bottom: 3px; }
+.guide h4 { margin: 12px 0 4px; color: var(--green-dark); }
+body.dark-mode .guide h4 { color: #5eead4; }
+.guide-list { line-height: 1.6; padding-left: 22px; }
+.guide-hint { font-size: 14px; opacity: .85; }
+.guide-hint a { color: var(--btn); }
+.guide-foot { margin-top: 24px; font-size: 13px; opacity: .75; }
+.guide-facts { width: 100%; border-collapse: collapse; }
+.guide-facts th { text-align: left; width: 36%; background: var(--green); color: #fff; padding: 8px 10px; }
+.guide-facts td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.cp-cities { display: grid; gap: 14px; }
+.cp-city h4 { margin: 0 0 6px; }
+.cp-imgs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.cp-imgs-3 { grid-template-columns: repeat(3, 1fr); }
+.cp-img { margin: 0; cursor: zoom-in; position: relative; }
+.cp-img img { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; display: block; background: #0f172a; }
+.cp-img figcaption { font-size: 12px; opacity: .8; margin-top: 3px; }
+.cp-ph { grid-column: 1 / -1; padding: 22px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; opacity: .8; }
+.image-container img, .vf-slide img { cursor: zoom-in; }
+@media (max-width: 600px) { .cp-imgs-3 { grid-template-columns: 1fr; } .cp-img img { height: 130px; } .cp-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.lb { position: fixed; inset: 0; z-index: 100000; background: rgba(0, 0, 0, 0.92); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.lb[hidden] { display: none; }
+.lb-img { max-width: 96vw; max-height: 84vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+.lb-cap { color: #fff; font-size: 14px; margin-top: 10px; padding: 0 16px; text-align: center; }
+.lb-close { position: absolute; top: 12px; right: 14px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #fff; color: #111; font-size: 32px; line-height: 1; cursor: pointer; z-index: 2; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.9); color: #111; font-size: 22px; cursor: pointer; }
+.lb-prev { left: 10px; } .lb-next { right: 10px; }
+
+/* ---------- clickable world map in the continent picker ---------- */
+.continent-modal-box { max-width: 780px; max-height: 92vh; overflow-y: auto; }
+.world-map { margin: 14px auto 6px; }
+.world-svg { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+.map-sea { fill: #dff2fb; }
+.map-cont { cursor: pointer; outline: none; }
+.map-cont path { stroke: #fff; stroke-width: 1; transition: filter .15s, transform .15s; transform-box: fill-box; transform-origin: center; }
+.map-cont:hover path, .map-cont:focus path { filter: brightness(1.12) drop-shadow(0 0 4px rgba(0,0,0,.45)); }
+.map-cont[data-continent="Africa"] path { fill: #f4a340; }
+.map-cont[data-continent="Asia"] path { fill: #e5626b; }
+.map-cont[data-continent="Europe"] path { fill: #7b6fd6; }
+.map-cont[data-continent="NorthAmerica"] path { fill: #3fae7a; }
+.map-cont[data-continent="SouthAmerica"] path { fill: #d6c23f; }
+.map-cont[data-continent="Oceania"] path { fill: #35a7c9; }
+.map-cont[data-continent="Antarctica"] path { fill: #cfe3ee; }
+.map-label { font-family: Arial, sans-serif; font-weight: 700; fill: #0f172a; pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: 3px; }
+body.dark-mode .map-sea { fill: #0c2a3a; }
+body.dark-mode .world-svg { border-color: #1d3b38; }
+@media (max-width: 600px) { .map-label { font-size: 22px; } .continent-modal-box { padding: 18px; } }
+.cp-best { text-align: center; margin: 18px 0 4px; color: var(--green-dark); }
+body.dark-mode .cp-best { color: #5eead4; }
+
+/* ---------- Back button: same pill as "Download App", teal blue ---------- */
+.guide-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green); color: #fff; border: 1px solid var(--green-dark);
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.35);
+    transition: background .2s, transform .2s; margin: 0 0 12px;
+}
+.guide-back:hover { background: var(--green-dark); transform: translateY(-2px); }
+.guide-back svg { flex: 0 0 auto; }
+body.dark-mode .guide-back { background: #0d9488; border-color: #14b8a6; color: #fff; box-shadow: 0 6px 18px rgba(20, 184, 166, 0.3); }
+body.dark-mode .guide-back:hover { background: #0f766e; }
+.cp-regnote { text-align: left; margin: 0 0 10px; font-size: 14px; opacity: .85; }
+.region-list li { margin-bottom: 2px; }
+
+/* Show a hand cursor on every travel photo that opens in the full-screen viewer. */
+.cp-img,
+.cp-img img,
+.image-container img,
+.vf-slide img {
+    cursor: pointer !important;
+}
+
+.cp-img:hover img,
+.image-container img:hover,
+.vf-slide img:hover {
+    cursor: pointer !important;
+}
+
+/* Countries list: blue links (no underline) that jump to the country */
+.country-list ol a { color: #1d4ed8; text-decoration: none; }
+.country-list ol a:visited { color: #6d28d9; }
+.country-list ol a:hover { color: #1e40af; text-decoration: none; }
+body.dark-mode .country-list ol a { color: #7db2ff; }
+body.dark-mode .country-list ol a:visited { color: #c4a8ff; }
+body.dark-mode .country-list ol a:hover { color: #a9cbff; }

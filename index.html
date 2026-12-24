@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>World Travel Guide</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="icon" type="image/png" href="src/logo.png" />
+    <link rel="prefetch" href="home.html" />
+    <noscript><meta http-equiv="refresh" content="1; url=home.html" /></noscript>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 22px; overflow: hidden; color: #fff;
+        font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+        background: radial-gradient(circle at 50% 35%, #2dd4bf 0%, #0d9488 45%, #134e4a 100%);
+        transition: opacity .5s ease;
+      }
+      body.leave { opacity: 0; }
+
+      /* floating glow dots in the background */
+      .dot { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); animation: float 6s ease-in-out infinite; }
+      .dot:nth-child(1) { width: 90px; height: 90px; top: 10%; left: 8%; }
+      .dot:nth-child(2) { width: 50px; height: 50px; top: 70%; left: 15%; animation-delay: -2s; }
+      .dot:nth-child(3) { width: 120px; height: 120px; top: 18%; right: 6%; animation-delay: -4s; }
+      .dot:nth-child(4) { width: 60px; height: 60px; bottom: 8%; right: 18%; animation-delay: -1s; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+      /* globe + orbiting plane */
+      .scene { position: relative; width: 190px; height: 190px; animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+      @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .globe {
+        position: absolute; inset: 22px; border-radius: 50%; overflow: hidden;
+        background: radial-gradient(circle at 35% 30%, #7dd3fc, #0ea5e9 45%, #075985);
+        box-shadow: 0 0 45px rgba(255,255,255,.4), inset -14px -14px 28px rgba(0,0,0,.35);
+      }
+      .globe svg { width: 100%; height: 100%; display: block; }
+      .grid { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1; }
+      .mer { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.1; transform-origin: 50px 50px; animation: turn 6s linear infinite; }
+      .mer:nth-of-type(2) { animation-delay: -2s; }
+      .mer:nth-of-type(3) { animation-delay: -4s; }
+      @keyframes turn { 0% { transform: scaleX(1); } 50% { transform: scaleX(.02); } 100% { transform: scaleX(1); } }
+      .land { fill: #5eead4; opacity: .9; animation: drift 5s linear infinite; }
+      @keyframes drift { from { transform: translateX(110px); } to { transform: translateX(-110px); } }
+      .orbit {
+        position: absolute; inset: 0; border-radius: 50%;
+        border: 1.5px dashed rgba(255,255,255,.4);
+        animation: orbit 3s linear infinite;
+      }
+      .plane { position: absolute; top: -15px; left: 50%; margin-left: -15px; width: 30px; height: 30px; font-size: 26px; line-height: 30px; text-align: center; transform: rotate(45deg); }
+      @keyframes orbit { to { transform: rotate(360deg); } }
+
+      h1 { font-size: 30px; letter-spacing: .5px; text-align: center; animation: rise .8s .2s both; }
+      .tag { font-size: 15px; opacity: .9; margin-top: -14px; text-align: center; animation: rise .8s .4s both; }
+      @keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+      .bar { width: 220px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.28); overflow: hidden; animation: rise .8s .5s both; }
+      .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #fff; animation: load 3s ease-in-out forwards; }
+      @keyframes load { to { width: 100%; } }
+
+      .status { font-size: 14px; opacity: .9; min-height: 18px; text-align: center; animation: rise .8s .6s both; }
+      .status::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mer, .land, .dot { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+
+    <div class="scene" aria-hidden="true">
+      <div class="globe">
+        <svg viewBox="0 0 100 100">
+          <g class="land">
+            <path d="M-20 38c8-8 18-6 24 0s4 14-4 16-18 0-20-16z"/>
+            <path d="M30 58c6-6 16-4 18 4s-2 14-10 14-14-10-8-18z"/>
+            <path d="M62 30c8-6 18-2 18 6s-8 12-16 10-8-10-2-16z"/>
+            <path d="M85 60c6-4 14 0 12 8s-10 8-14 4-2-10 2-12z"/>
+          </g>
+          <line class="grid" x1="0" y1="30" x2="100" y2="30"/>
+          <line class="grid" x1="0" y1="50" x2="100" y2="50"/>
+          <line class="grid" x1="0" y1="70" x2="100" y2="70"/>
+          <ellipse class="mer" cx="50" cy="50" rx="49" ry="49"/>
+          <ellipse class="mer" cx="50" cy="50" rx="49" ry="49"/>
+          <ellipse class="mer" cx="50" cy="50" rx="49" ry="49"/>
+        </svg>
+      </div>
+      <div class="orbit"><span class="plane">&#9992;&#65039;</span></div>
+    </div>
+
+    <h1>World Travel Guide</h1>
+    <p class="tag">Explore top destinations, country by country</p>
+    <div class="bar"><i></i></div>
+    <p class="status" id="status" role="status">Loading</p>
+
+    <script>
+      // Register the service worker here too, so this page and home.html are saved for offline use
+      // as early as possible.
+      if ("serviceWorker" in navigator && location.hostname !== "appassets.androidplatform.net") {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }
+      if (!navigator.onLine) {
+        document.getElementById("status").textContent = "Offline mode - opening your saved guide";
+      }
+      // After 3 seconds fade out, then open the guide.
+      setTimeout(function () {
+        document.body.classList.add("leave");
+        setTimeout(function () { location.replace("home.html"); }, 500);
+      }, 3000);
+    </script>
+  </body>
+</html>

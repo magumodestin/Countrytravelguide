@@ -1178,3 +1178,41 @@ marquee {
 
 .guide-borders{margin:10px 0 4px;line-height:1.5}
 .holiday-list li{margin:4px 0}
+
+/* Next destination cards */
+.next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.next-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; text-align: left; cursor: pointer; border-radius: 12px; border: 1px solid rgba(0,0,0,.15); background: rgba(255,255,255,.92); color: #123; font: inherit; }
+.next-card .cp-flag { width: 44px; height: auto; border-radius: 4px; }
+.next-card .cp-name { font-weight: 700; }
+.next-card .cp-cap, .next-card .cp-tag { font-size: .8rem; opacity: .8; }
+.next-card:hover, .next-card:focus-visible { outline: 2px solid #1e88e5; }
+.dark-mode .next-card { background: rgba(20,30,45,.92); color: #e8f0f8; border-color: rgba(255,255,255,.2); }
+
+/* Compare accommodation links */
+.compare-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.compare-btn { display: inline-block; padding: 8px 14px; border-radius: 20px; border: 1px solid #1e88e5; background: rgba(30,136,229,.1); color: #1565c0; font-weight: 600; text-decoration: none; }
+.compare-btn:hover, .compare-btn:focus-visible { background: #1e88e5; color: #fff; }
+.dark-mode .compare-btn { color: #90caf9; border-color: #64b5f6; background: rgba(100,181,246,.12); }
+.dark-mode .compare-btn:hover, .dark-mode .compare-btn:focus-visible { background: #64b5f6; color: #0b1a2a; }
+
+/* Religion */
+.rel-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0 10px; }
+.rel-pie { width: 190px; max-width: 60vw; height: auto; flex: 0 0 auto; }
+.rel-side { flex: 1 1 180px; min-width: 0; }
+.rel-cap { margin: 0 0 6px; font-weight: 600; }
+.rel-legend { list-style: none; margin: 0; padding: 0; }
+.rel-legend li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.rel-dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.35); flex: 0 0 auto; }
+/* Cheap flights */
+.fly-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; margin: 4px 0 8px; }
+.fly-select { padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(0,0,0,.3); background: #fff; color: #111; font: inherit; max-width: 100%; }
+.dark-mode .fly-select { background: #1b2635; color: #e8f0f8; border-color: rgba(255,255,255,.3); }
+
+/* About: caution box, inspired line, credits */
+.caution { margin: 14px 0; padding: 12px 14px; border-left: 5px solid #e65100; border-radius: 8px; background: #fff3e0; color: #5d2a00; }
+.caution strong { color: #bf360c; text-transform: uppercase; }
+.inspired { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.15rem; text-align: center; margin: 18px 0 6px; }
+.inspired a { font-weight: 700; }
+.credits { text-align: center; opacity: .8; }
+.dark-mode .caution { background: #3a2410; color: #ffe0b2; border-color: #ffa726; }
+.dark-mode .caution strong { color: #ffb74d; }

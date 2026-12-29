@@ -387,3 +387,23 @@ body.dark-mode .guide-back:hover { background: #0f766e; }
 body.dark-mode .country-list ol a { color: #7db2ff; }
 body.dark-mode .country-list ol a:visited { color: #c4a8ff; }
 body.dark-mode .country-list ol a:hover { color: #a9cbff; }
+
+/* cities list and sleep guide */
+.city-more { margin: 4px 0 14px; }
+.city-more summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.city-search { width: 100%; max-width: 360px; box-sizing: border-box; padding: 8px 12px; margin: 6px 0 10px; border-radius: 10px; border: 1px solid rgba(128,128,128,.5); background: rgba(255,255,255,.92); color: #111; font: inherit; }
+.city-all { max-height: 420px; overflow-y: auto; }
+.sleep-list li { margin-bottom: 6px; }
+
+/* Lightbox: download button, hold progress, menu, toast */
+.lb-img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.lb-dl { position: absolute; top: 12px; left: 14px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #fff; color: #111; cursor: pointer; z-index: 2; display: flex; align-items: center; justify-content: center; }
+.lb-dl:hover, .lb-dl:focus-visible { background: #1e88e5; color: #fff; }
+.lb-hold { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #64b5f6; opacity: 0; pointer-events: none; }
+.lb-menu { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; min-width: 190px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.5); z-index: 3; }
+.lb-menu[hidden] { display: none; }
+.lb-menu.at-cursor { bottom: auto; transform: none; }
+.lb-menu button { padding: 12px 14px; border: none; border-radius: 10px; background: #f1f5f9; color: #111; font: 600 15px sans-serif; text-align: left; cursor: pointer; }
+.lb-menu .lb-menu-dl { background: #1e88e5; color: #fff; }
+.lb-toast { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 88vw; padding: 9px 14px; border-radius: 18px; background: rgba(30,30,30,.92); color: #fff; font: 13px sans-serif; text-align: center; z-index: 4; pointer-events: none; }
+.lb-toast[hidden] { display: none; }

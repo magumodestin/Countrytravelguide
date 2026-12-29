@@ -219,6 +219,223 @@ function holidaysHtml(name) {
 
 function sectionP(title, text) { return text ? "<h3>" + title + "</h3><p>" + gEsc(text) + "</p>" : ""; }
 
+/* ---------------- Cities (all places of about 15,000 people or more) and Sleep (Budget / Mid-range / Splurge) ---------------- */
+var cityListCache = {};
+function gNorm(s) { try { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { return String(s).toLowerCase(); } }
+function fmtPop(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function cityListFor(g) {
+    var data = (typeof CITIES !== "undefined" && CITIES[g.cc]) || [];
+    var pop = {};
+    data.forEach(function (x) { pop[gNorm(x[0])] = x[1]; });
+    var seen = {}, list = [];
+    (g.c || []).forEach(function (x) { seen[gNorm(x[0])] = 1; list.push({ n: x[0], note: x[1], pop: pop[gNorm(x[0])] }); });
+    if (g.cap && !seen[gNorm(g.cap)]) { seen[gNorm(g.cap)] = 1; list.push({ n: g.cap, note: "Capital", pop: pop[gNorm(g.cap)] }); }
+    data.forEach(function (x) { var k = gNorm(x[0]); if (seen[k]) return; seen[k] = 1; list.push({ n: x[0], pop: x[1] }); });
+    return list;
+}
+function cityLi(x) {
+    var tail = x.note ? " \u2013 " + gEsc(x.note) + (x.pop ? " (" + fmtPop(x.pop) + " people)" : "") : (x.pop ? " \u2013 " + fmtPop(x.pop) + " people" : "");
+    return "<li><b>" + gEsc(x.n) + "</b>" + tail + "</li>";
+}
+function citiesHtml(g) {
+    var list = cityListFor(g), SHOW = 10;
+    if (!list.length) return "";
+    cityListCache[g.cc] = list;
+    var h = "<h3>Cities</h3><ol class=\"guide-list city-list\">" + list.slice(0, SHOW).map(cityLi).join("") + "</ol>";
+    if (list.length > SHOW) {
+        h += '<details class="city-more" data-cc="' + gEsc(g.cc) + '"><summary>Show all ' + list.length + ' cities</summary>' +
+            '<input type="search" class="city-search" placeholder="Search cities" aria-label="Search cities">' +
+            '<ul class="guide-list city-all"></ul><p class="guide-hint city-note"></p></details>';
+    }
+    return h;
+}
+(function () {
+    var SHOW = 10, MAXR = 250;
+    function fill(d, q) {
+        var rest = (cityListCache[d.getAttribute("data-cc")] || []).slice(SHOW);
+        var nq = gNorm(q || "").trim();
+        var m = nq ? rest.filter(function (x) { return gNorm(x.n).indexOf(nq) > -1; }) : rest;
+        d.querySelector(".city-all").innerHTML = m.slice(0, MAXR).map(cityLi).join("");
+        d.querySelector(".city-note").textContent = m.length > MAXR ? "Showing the first " + MAXR + " of " + m.length + ". Type in the search box to find a city." : (nq && !m.length ? "No city found." : "");
+    }
+    document.addEventListener("toggle", function (e) {
+        var d = e.target;
+        if (d && d.classList && d.classList.contains("city-more") && d.open && !d.getAttribute("data-ready")) { d.setAttribute("data-ready", "1"); fill(d, ""); }
+    }, true);
+    document.addEventListener("input", function (e) {
+        var t = e.target;
+        if (t && t.classList && t.classList.contains("city-search") && t.closest) fill(t.closest(".city-more"), t.value);
+    });
+})();
+/* Compare accommodation: search links on four booking sites (plain links, no tracking or affiliate codes) */
+function compareStayHtml(place) {
+    var q = encodeURIComponent(place);
+    var sites = [
+        ["Airbnb", "https://www.airbnb.com/s/" + q + "/homes"],
+        ["Booking.com", "https://www.booking.com/searchresults.html?ss=" + q],
+        ["Hostelworld", "https://www.hostelworld.com/s?q=" + q],
+        ["Agoda", "https://www.agoda.com/search?textToSearch=" + q]
+    ];
+    return '<p class="guide-hint">Compare prices and book (opens the website):</p><div class="compare-links">' +
+        sites.map(function (s) { return '<a class="compare-btn" href="' + s[1] + '" target="_blank" rel="noopener noreferrer">' + s[0] + "</a>"; }).join("") +
+        "</div>";
+}
+function sleepHtml(g) {
+    var S = typeof SLEEP_INFO !== "undefined" ? SLEEP_INFO : null;
+    var tier = S && S.tier[g.cc], ty = S && S.types[S.style[g.cc]];
+    if (!S || !tier || !ty) return (g.sleep ? sectionP("Sleep", g.sleep) : "<h3>Sleep</h3>") + compareStayHtml(g.n);
+    var p = S.prices[tier], tip = S.tip[g.cc] || g.sleep || "";
+    return "<h3>Sleep</h3><ul class=\"guide-list sleep-list\">" +
+        "<li><b>Budget</b> \u2013 " + gEsc(p.b) + " a night: " + gEsc(ty.b) + ".</li>" +
+        "<li><b>Mid-range</b> \u2013 " + gEsc(p.m) + " a night: " + gEsc(ty.m) + ".</li>" +
+        "<li><b>Splurge</b> \u2013 " + gEsc(p.s) + " a night: " + gEsc(ty.s) + ".</li></ul>" +
+        (tip ? "<p>" + gEsc(tip) + "</p>" : "") +
+        '<p class="guide-hint">Rough prices for a double room per night in US dollars (a dorm bed in the budget range). They change with the city and the season, so check before you book. More places to stay: <a href="https://en.wikivoyage.org/wiki/Special:Search?go=Go&search=' + encodeURIComponent(g.n) + '" target="_blank" rel="noopener noreferrer">Wikivoyage</a>.</p>' +
+        compareStayHtml(g.n);
+}
+
+/* ---------------- Next destination: the 5 nearest countries (data/nearby.js), tap to open that guide ---------------- */
+var ccIndexCache = null;
+function ccIndex() {
+    if (ccIndexCache) return ccIndexCache;
+    var idx = {};
+    Object.keys(countriesData || {}).forEach(function (key) {
+        (countriesData[key] || []).forEach(function (c) { if (c.code && !idx[c.code]) idx[c.code] = { name: c.name, key: key, capital: c.capital }; });
+    });
+    return (ccIndexCache = idx);
+}
+function nextDestinationHtml(cc, name) {
+    var list = typeof NEARBY !== "undefined" && NEARBY[cc];
+    if (!list || !list.length) return "";
+    var idx = ccIndex(), borders = dataFor("BORDERS", name) || "";
+    var items = list.map(function (code) { return idx[code]; }).filter(Boolean);
+    if (!items.length) return "";
+    var h = "<h3>Next destination</h3><p class=\"guide-hint\">Five countries close to " + gEsc(name) + ". Tap one to open its travel guide.</p><div class=\"next-grid\">";
+    list.forEach(function (code) {
+        var x = idx[code]; if (!x) return;
+        var tag = borders.indexOf(x.name) > -1 ? "Shares a border" : "Nearby";
+        h += '<button type="button" class="next-card" data-next="' + gEsc(x.name) + '" data-cont="' + gEsc(x.key) + '">' +
+            '<img class="cp-flag" loading="lazy" src="https://flagcdn.com/w160/' + gEsc(code) + '.png" alt="' + gEsc(x.name) + ' flag">' +
+            '<span class="cp-name">' + gEsc(x.name) + '</span><span class="cp-cap">Capital: ' + gEsc(x.capital) + '</span><span class="cp-tag">' + tag + "</span></button>";
+    });
+    return h + "</div>";
+}
+document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".next-card") : null;
+    if (!b) return;
+    var name = b.getAttribute("data-next"), key = b.getAttribute("data-cont");
+    if (key && key !== currentContinent) chooseContinent(key, true);
+    openCountry(name, true);
+});
+
+/* ---------------- Religion: pie chart + legend + short text (data/religion.js) ---------------- */
+var REL_GROUPS = [
+    ["Christianity", "#2e86de"], ["Islam", "#27ae60"], ["No religion", "#95a5a6"], ["Hinduism", "#f39c12"],
+    ["Buddhism", "#f1c40f"], ["Folk and other religions", "#9b59b6"], ["Judaism", "#1abc9c"]
+];
+function relPct(v) { return v < 0.1 ? "<0.1" : v.toFixed(1); }
+function relPie(items, label) {
+    var a = -Math.PI / 2, out = "";
+    items.forEach(function (it) {
+        var f = it.v / 100;
+        if (f <= 0) return;
+        if (f >= 0.9995) { out += '<circle cx="100" cy="100" r="92" fill="' + it.color + '"/>'; return; }
+        var a2 = a + f * 2 * Math.PI;
+        out += '<path d="M100 100 L' + (100 + 92 * Math.cos(a)).toFixed(2) + " " + (100 + 92 * Math.sin(a)).toFixed(2) +
+            " A92 92 0 " + (f > 0.5 ? 1 : 0) + " 1 " + (100 + 92 * Math.cos(a2)).toFixed(2) + " " + (100 + 92 * Math.sin(a2)).toFixed(2) +
+            ' Z" fill="' + it.color + '"/>';
+        a = a2;
+    });
+    return '<svg class="rel-pie" viewBox="0 0 200 200" role="img" aria-label="' + gEsc(label) + '">' + out + "</svg>";
+}
+function religionHtml(cc, name) {
+    var r = typeof RELIGION !== "undefined" && RELIGION[cc];
+    if (!r) return "";
+    var items = [], sum = 0;
+    r.forEach(function (v, i) { if (v > 0) { items.push({ label: REL_GROUPS[i][0], color: REL_GROUPS[i][1], v: v }); sum += v; } });
+    if (!items.length) return "";
+    if (sum > 100 || (sum > 98.5 && sum < 100)) { items.forEach(function (it) { it.v = it.v * 100 / sum; }); sum = 100; }
+    items.sort(function (a, b) { return b.v - a.v; });
+    var rest = 100 - sum;
+    if (rest >= 1.5) items.push({ label: "Not stated or other", color: "#cfd4d8", v: rest, rest: true });
+    var real = items.filter(function (x) { return !x.rest; });
+    var top = real[0];
+    var txt = top.label === "No religion"
+        ? "The largest group in " + name + " is people with no religion (" + relPct(top.v) + "%)."
+        : (top.v >= 90 ? "Nearly everyone in " + name + " follows " : "The most common religion in " + name + " is ") + top.label + " (" + relPct(top.v) + "%).";
+    var next = real.slice(1).filter(function (x) { return x.v >= 1; }).slice(0, 3);
+    if (next.length) {
+        txt += " Next come " + next.map(function (x) { return (x.label === "No religion" ? "people with no religion" : x.label) + " (" + relPct(x.v) + "%)"; })
+            .join(", ").replace(/, ([^,]*)$/, next.length > 1 ? " and $1" : ", $1") + ".";
+    }
+    var h = "<h3>Religion</h3>" +
+        '<div class="rel-wrap">' + relPie(items, "Religion in " + name) +
+        '<div class="rel-side"><p class="rel-cap">Religion in ' + gEsc(name) + " (about 2020)</p><ul class=\"rel-legend\">" +
+        items.filter(function (x) { return x.v >= 0.05; }).map(function (x) {
+            return '<li><span class="rel-dot" style="background:' + x.color + '"></span>' + gEsc(x.label) + " (" + relPct(x.v) + "%)</li>";
+        }).join("") + "</ul></div></div>" +
+        "<p>" + gEsc(txt) + " When you visit places of worship, dress modestly, take your shoes off where asked and ask before taking photos.</p>" +
+        '<p class="guide-hint">Source: Pew Research Center estimates (about 2020) and national censuses, as collected by Wikipedia.</p>';
+    return h;
+}
+
+/* ---------------- Cheap flights: pick your country, then compare prices on other websites ---------------- */
+function airCode(s) { var m = /\(([A-Z]{3})\)/.exec(s || ""); return m ? m[1] : ""; }
+var flyOriginsCache = null;
+function flyOrigins() {
+    if (flyOriginsCache) return flyOriginsCache;
+    var out = [], seen = {};
+    Object.keys(countriesData || {}).forEach(function (k) {
+        (countriesData[k] || []).forEach(function (c) {
+            if (!c.guide || seen[c.name]) return;
+            var code = airCode((c.guide.air || [])[0]);
+            if (!code) return;
+            seen[c.name] = 1; out.push({ name: c.name, cc: c.code, iata: code });
+        });
+    });
+    out.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    return (flyOriginsCache = out);
+}
+function flyDefaultOrigin() {
+    try { var s = localStorage.getItem("wtg_fly_from"); if (s) return s; } catch (e) {}
+    var m = /[-_]([A-Za-z]{2})$/.exec(navigator.language || "");
+    if (m) { var cc = m[1].toLowerCase(), o = flyOrigins().filter(function (x) { return x.cc === cc; })[0]; if (o) return o.name; }
+    return "";
+}
+function flyLinksHtml(fromName, fromIata, destName, destIata) {
+    if (!fromName) return '<p class="guide-hint">Choose your country above to see the price comparison buttons.</p>';
+    if (fromName === destName) return '<p class="guide-hint">You chose the same country. Pick the country you are flying from.</p>';
+    var q = encodeURIComponent("Flights from " + fromName + " to " + destName);
+    var links = [["Google Flights", "https://www.google.com/travel/flights?q=" + q]];
+    if (fromIata && destIata) {
+        links.push(["Skyscanner", "https://www.skyscanner.net/transport/flights/" + fromIata.toLowerCase() + "/" + destIata.toLowerCase() + "/"]);
+        links.push(["Kayak", "https://www.kayak.com/flights/" + fromIata + "-" + destIata]);
+        links.push(["Momondo", "https://www.momondo.com/flight-search/" + fromIata + "-" + destIata]);
+    }
+    return '<div class="compare-links">' + links.map(function (l) {
+        return '<a class="compare-btn" href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + "</a>";
+    }).join("") + "</div>";
+}
+function flightsHtml(destName, destIata) {
+    var cur = flyDefaultOrigin();
+    var opts = '<option value="">Choose your country</option>' + flyOrigins().map(function (o) {
+        return '<option value="' + gEsc(o.name) + '" data-iata="' + o.iata + '"' + (o.name === cur ? " selected" : "") + ">" + gEsc(o.name) + "</option>";
+    }).join("");
+    var from = flyOrigins().filter(function (o) { return o.name === cur; })[0];
+    return "<h4>Cheap flights</h4>" +
+        '<p class="guide-hint">Compare prices from your country to ' + gEsc(destName) + " (opens the website):</p>" +
+        '<div class="fly-box" data-dest="' + gEsc(destName) + '" data-iata="' + gEsc(destIata) + '">' +
+        '<label class="fly-label">Fly from <select class="fly-select" aria-label="Country you fly from">' + opts + "</select></label>" +
+        '<div class="fly-links">' + flyLinksHtml(from ? from.name : "", from ? from.iata : "", destName, destIata) + "</div></div>";
+}
+document.addEventListener("change", function (e) {
+    var sel = e.target && e.target.classList && e.target.classList.contains("fly-select") ? e.target : null;
+    if (!sel) return;
+    var box = sel.closest(".fly-box"), opt = sel.options[sel.selectedIndex];
+    try { localStorage.setItem("wtg_fly_from", sel.value); } catch (er) {}
+    box.querySelector(".fly-links").innerHTML = flyLinksHtml(sel.value, opt ? opt.getAttribute("data-iata") || "" : "", box.getAttribute("data-dest"), box.getAttribute("data-iata"));
+});
+
 function guideHtml(c, key) {
     var g = c.guide, label = continentLabels[key];
     var h = '<section class="guide" data-country="' + gEsc(g.n) + '" id="' + slugify(g.n) + '">' +
@@ -229,19 +446,22 @@ function guideHtml(c, key) {
     if (regs) {
         h += "<h3>Regions</h3><ul class=\"guide-list region-list\">" + regs.map(function (r) { return "<li><b>" + gEsc(r[0]) + "</b> \u2013 " + gEsc(r[1]) + "</li>"; }).join("") + "</ul>";
     }
-    h += "<h3>Cities</h3><ol class=\"guide-list\">" + g.c.map(function (x) { return "<li><b>" + gEsc(x[0]) + "</b> \u2013 " + gEsc(x[1]) + "</li>"; }).join("") + "</ol>";
+    h += citiesHtml(g);
     if (g.o) h += "<h3>Other destinations</h3><ol class=\"guide-list\">" + g.o.map(function (x) { return "<li><b>" + gEsc(x[0]) + "</b> \u2013 " + gEsc(x[1]) + "</li>"; }).join("") + "</ol>";
     h += '<h3>Photos</h3><p class="guide-hint">Tap a photo to open it full size.</p><div class="cp-cities"></div>';
     h += "<h3>Understand</h3><table class=\"guide-facts\">" +
         row("Capital", gEsc(g.cap)) + row("Currency", gEsc(g.cur)) + (typeof TALK !== "undefined" && TALK[g.n] ? "" : row("Languages spoken", gEsc(g.lang))) +
         row("Calling code", gEsc(g.call)) + row("Driving side", gEsc(g.drive)) + row("Best time to visit", gEsc(bestTimeOf(c))) + "</table>";
     h += talkHtml(g.n, g.lang);
+    h += religionHtml(g.cc, g.n);
     h += holidaysHtml(g.n);
     h += "<h3>Get in</h3><h4>By plane</h4><ul class=\"guide-list\">" + g.air.map(function (a) { return "<li>" + gEsc(a) + "</li>"; }).join("") + "</ul>" +
         "<h4>By car, bus, train or boat</h4><p>" + gEsc(g.land) + "</p>" +
         '<p class="guide-hint">Check visa rules before you go: <a href="https://visaindex.com" target="_blank" rel="noopener noreferrer">Travel Visa Info</a>.</p>';
-    h += sectionP("See", g.see) + sectionP("Do", g.dx) + sectionP("Eat and drink", g.eat) + sectionP("Sleep", g.sleep) + sectionP("Stay safe", g.safe);
-    h += '<p class="guide-foot">Short summary only. Always check current government travel advice, health and entry rules before you travel. Destination photos are selected from Unsplash.</p></section>';
+    h += flightsHtml(g.n, airCode((g.air || [])[0]));
+    h += sectionP("See", g.see) + sectionP("Do", g.dx) + sectionP("Eat and drink", g.eat) + sleepHtml(g) + sectionP("Stay safe", g.safe);
+    h += nextDestinationHtml(g.cc, g.n);
+    h += '<p class="guide-foot">Short summary only. Always check current government travel advice, health and entry rules before you travel. Destination photos are selected from Unsplash. City lists and distances use GeoNames data (CC BY 4.0).</p></section>';
     return h;
 }
 
@@ -254,7 +474,7 @@ function legacyHtml(c, key) {
         '<div class="guide-top"><img class="flag-img" src="https://flagcdn.com/w320/' + c.code + '.png" alt="' + gEsc(c.name) + ' flag">' +
         "<p class=\"guide-intro\">" + gEsc(oldSummary(c.name, c.capital, label, c.blurb || "", c.vibe || "scenery and culture", [a1, a2], c.bestTime || "the drier, milder months")) + "</p></div>" + bordersHtml(c.name) +
         "<h3>Top places to visit</h3><ol class=\"guide-list\">" + c.attractions.map(function (a) { return "<li>" + gEsc(a) + "</li>"; }).join("") + "</ol>" +
-        (a1 ? "<p class=\"guide-hint\">Highlights: " + gEsc(a1) + (a2 && a2 !== a1 ? " and " + gEsc(a2) : "") + ".</p>" : "") + talkHtml(c.name, "") + holidaysHtml(c.name) + "</section>";
+        (a1 ? "<p class=\"guide-hint\">Highlights: " + gEsc(a1) + (a2 && a2 !== a1 ? " and " + gEsc(a2) : "") + ".</p>" : "") + citiesHtml({ cc: c.code, n: c.name, cap: c.capital, c: [] }) + sleepHtml({ cc: c.code, n: c.name, sleep: "" }) + talkHtml(c.name, "") + religionHtml(c.code, c.name) + holidaysHtml(c.name) + "<h3>Get in</h3>" + flightsHtml(c.name, "") + nextDestinationHtml(c.code, c.name) + "</section>";
 }
 
 /* ---------------- destination photos: Pexels / Unsplash ----------------
@@ -479,18 +699,25 @@ function lazyCityPhotos(sec, c) {
     });
 }
 
-/* ---------------- lightbox: tap a photo to open it full size ---------------- */
+/* ---------------- lightbox: tap a photo to open it full size; swipe to slide; download button; hold 3 s or right-click for the menu ---------------- */
 (function () {
     var lb = document.createElement("div");
     lb.id = "lightbox"; lb.className = "lb"; lb.hidden = true;
     lb.innerHTML = '<button class="lb-close" aria-label="Close photo">&times;</button>' +
+        '<button class="lb-dl" aria-label="Download photo" title="Download photo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v11.2M12 14.2l-4.4-4.4M12 14.2l4.4-4.4M4.5 17.5v1.8A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.7-1.7v-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
         '<button class="lb-nav lb-prev" aria-label="Previous photo">&#8592;</button>' +
-        '<img class="lb-img" alt=""><div class="lb-cap"></div>' +
-        '<button class="lb-nav lb-next" aria-label="Next photo">&#8594;</button>';
+        '<img class="lb-img" alt="" draggable="false"><div class="lb-cap"></div>' +
+        '<button class="lb-nav lb-next" aria-label="Next photo">&#8594;</button>' +
+        '<div class="lb-hold"></div>' +
+        '<div class="lb-menu" hidden><button type="button" class="lb-menu-dl">Download photo</button><button type="button" class="lb-menu-x">Cancel</button></div>' +
+        '<div class="lb-toast" hidden></div>';
     document.body.appendChild(lb);
     var imgEl = lb.querySelector(".lb-img"), capEl = lb.querySelector(".lb-cap");
-    var group = [], at = 0;
-    function show(i) {
+    var holdBar = lb.querySelector(".lb-hold"), menu = lb.querySelector(".lb-menu"), toastEl = lb.querySelector(".lb-toast");
+    var group = [], at = 0, hinted = false;
+
+    /* ----- showing photos (dir: 1 = next, -1 = previous, for the slide animation) ----- */
+    function show(i, dir) {
         at = (i + group.length) % group.length;
         var el = group[at];
         var thumb = el.currentSrc || el.src;
@@ -498,6 +725,9 @@ function lazyCityPhotos(sec, c) {
         imgEl.src = el.dataset.full || thumb;
         imgEl.alt = el.alt || "";
         capEl.textContent = (el.alt || "") + (group.length > 1 ? "  \u2022  " + (at + 1) + " / " + group.length : "");
+        if (dir && imgEl.animate) {
+            imgEl.animate([{ transform: "translateX(" + (dir * 70) + "px)", opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 240, easing: "ease-out" });
+        }
     }
     function open(el) {
         var root = el.closest(".image-gallery, .vf-slider, .cp-cities") || el.parentNode;
@@ -508,25 +738,151 @@ function lazyCityPhotos(sec, c) {
         document.body.style.overflow = "hidden";
         if (typeof stopGalleryAutoplay === "function") stopGalleryAutoplay();
         show(i);
+        if (!hinted) { hinted = true; toast(group.length > 1 ? "Swipe to change photo. Hold the photo for 3 seconds to download." : "Hold the photo for 3 seconds to download."); }
     }
     function close() {
+        cancelHold(); hideMenu();
         lb.hidden = true; imgEl.src = "";
         document.body.style.overflow = "";
         if (typeof startGalleryAutoplay === "function" && document.querySelector(".image-gallery .image-container")) startGalleryAutoplay();
     }
+
+    /* ----- small messages ----- */
+    var toastT = null;
+    function toast(msg) {
+        toastEl.textContent = msg; toastEl.hidden = false;
+        clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 3200);
+    }
+
+    /* ----- download / save to phone ----- */
+    function fileBase() {
+        var s = (imgEl.alt || "photo").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
+        return s || "photo";
+    }
+    function openPicture() {
+        var u = imgEl.currentSrc || imgEl.src;
+        if (u && u.indexOf("http") === 0) window.open(u, "_blank", "noopener");
+        else toast("Could not save this photo.");
+    }
+    // base = photo name, n = its number in the slider, total = how many photos (e.g. 16 of 47); fixed when the button is pressed
+    function saveBlob(blob, base, n, total) {
+        var mime = blob.type || "image/jpeg";
+        var ext = /png/.test(mime) ? "png" : /webp/.test(mime) ? "webp" : /gif/.test(mime) ? "gif" : "jpg";
+        var tag = total > 1 ? "-" + n + "-of-" + total : "";
+        var label = total > 1 ? "photo " + n + " of " + total : "photo";
+        var name = base + tag + "." + ext;
+        if (window.AndroidSaver && typeof window.AndroidSaver.save === "function") {
+            // Android app: the app writes the picture into the phone's gallery (Pictures / World Travel Guide)
+            var fr = new FileReader();
+            fr.onload = function () {
+                var ok = false;
+                try { ok = window.AndroidSaver.save(String(fr.result).split(",")[1] || "", name, mime); } catch (e) { ok = false; }
+                if (ok) toast("Saved " + label + " to your gallery (Pictures / World Travel Guide)."); else { toast("Could not save. Opening the photo instead."); openPicture(); }
+            };
+            fr.onerror = openPicture;
+            fr.readAsDataURL(blob);
+            return;
+        }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        toast("Downloaded " + label + ".");
+    }
+    function download() {
+        var url = imgEl.currentSrc || imgEl.src;
+        if (!url) return;
+        var base = fileBase(), n = at + 1, total = group.length; // the photo on screen right now
+        toast("Saving photo " + n + (total > 1 ? " of " + total : "") + "...");
+        fetch(url, url.indexOf("http") === 0 ? { mode: "cors", credentials: "omit" } : {})
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+            .then(function (b) { saveBlob(b, base, n, total); })
+            .catch(openPicture); // could not read it (no internet or blocked): open the picture itself
+    }
+
+    /* ----- menu (hold 3 seconds on the photo, or right-click) ----- */
+    var menuAt = 0;
+    function showMenu(x, y) {
+        menu.hidden = false; menuAt = Date.now();
+        if (typeof x === "number") {
+            menu.className = "lb-menu at-cursor";
+            menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 200)) + "px";
+            menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 120)) + "px";
+        } else {
+            menu.className = "lb-menu"; menu.style.left = ""; menu.style.top = "";
+        }
+    }
+    function hideMenu() { menu.hidden = true; }
+    menu.querySelector(".lb-menu-dl").addEventListener("click", function (e) { e.stopPropagation(); if (Date.now() - menuAt < 450) return; hideMenu(); download(); });
+    menu.querySelector(".lb-menu-x").addEventListener("click", function (e) { e.stopPropagation(); if (Date.now() - menuAt < 450) return; hideMenu(); });
+    lb.addEventListener("contextmenu", function (e) {
+        if (e.target !== imgEl) return;
+        e.preventDefault();
+        if (fingerDown) return; // on a phone the 3 second hold opens the menu, not the quick press
+        showMenu(e.clientX, e.clientY);
+    });
+
+    /* ----- touch: swipe to change photo, hold 3 seconds for the menu ----- */
+    var sx = 0, sy = 0, st = 0, fingerDown = false, holdUsed = false, holdT = null, barT = null;
+    function cancelHold() {
+        clearTimeout(holdT); clearTimeout(barT); holdT = barT = null;
+        holdBar.style.transition = "none"; holdBar.style.width = "0"; holdBar.style.opacity = "0";
+    }
+    function startHold() {
+        cancelHold();
+        barT = setTimeout(function () {
+            holdBar.style.opacity = "1"; void holdBar.offsetWidth;
+            holdBar.style.transition = "width 2.6s linear"; holdBar.style.width = "100%";
+        }, 400);
+        holdT = setTimeout(function () {
+            holdUsed = true; cancelHold();
+            if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+            showMenu();
+        }, 3000);
+    }
+    lb.addEventListener("touchstart", function (e) {
+        if (e.target.closest(".lb-menu, .lb-close, .lb-dl, .lb-nav")) return;
+        if (e.touches.length !== 1) { cancelHold(); return; }
+        fingerDown = true; holdUsed = false;
+        var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+        hideMenu();
+        if (e.target === imgEl) startHold();
+    }, { passive: true });
+    lb.addEventListener("touchmove", function (e) {
+        var t = e.touches[0];
+        if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) cancelHold();
+    }, { passive: true });
+    lb.addEventListener("touchend", function (e) {
+        var wasHold = holdUsed;
+        cancelHold();
+        setTimeout(function () { fingerDown = false; }, 600);
+        if (wasHold || !e.changedTouches.length || !st) return;
+        var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (group.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - st < 900) {
+            show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+        }
+        st = 0;
+    }, { passive: true });
+    lb.addEventListener("touchcancel", function () { cancelHold(); fingerDown = false; }, { passive: true });
+
+    /* ----- buttons and keys ----- */
     document.addEventListener("click", function (e) {
         var t = e.target;
         if (t.tagName === "IMG" && t.closest(".image-container, .vf-slide, .cp-img") && !t.closest("#lightbox")) { open(t); }
     });
     lb.querySelector(".lb-close").addEventListener("click", close);
-    lb.querySelector(".lb-prev").addEventListener("click", function (e) { e.stopPropagation(); show(at - 1); });
-    lb.querySelector(".lb-next").addEventListener("click", function (e) { e.stopPropagation(); show(at + 1); });
-    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    lb.querySelector(".lb-dl").addEventListener("click", function (e) { e.stopPropagation(); download(); });
+    lb.querySelector(".lb-prev").addEventListener("click", function (e) { e.stopPropagation(); show(at - 1, -1); });
+    lb.querySelector(".lb-next").addEventListener("click", function (e) { e.stopPropagation(); show(at + 1, 1); });
+    lb.addEventListener("click", function (e) {
+        if (!menu.hidden && !e.target.closest(".lb-menu")) { hideMenu(); return; }
+        if (e.target === lb) close();
+    });
     document.addEventListener("keydown", function (e) {
         if (lb.hidden) return;
-        if (e.key === "Escape") close();
-        else if (e.key === "ArrowLeft") show(at - 1);
-        else if (e.key === "ArrowRight") show(at + 1);
+        if (e.key === "Escape") { if (!menu.hidden) hideMenu(); else close(); }
+        else if (e.key === "ArrowLeft") show(at - 1, -1);
+        else if (e.key === "ArrowRight") show(at + 1, 1);
     });
 })();
 

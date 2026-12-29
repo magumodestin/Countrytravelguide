@@ -36,8 +36,8 @@ World Travel Guide (PWA)
    - offline-photos.js tells sw.js to save every photo the page shows plus its full-screen version, so tapping a
      photo works offline in the website and in the APK. Open a country once while online and it is saved.
    - vid/coverrtropical.mp4 is now 720p (about 6.7 MB instead of 25 MB). It is saved on first play and also plays offline.
-   - TravelGuide.apk only opens countrytravelguide.vercel.app (Trusted Web Activity), so deploying the site updates the app.
-     No new APK is needed.
+   - TravelGuide.apk is the standalone Android app (World Travel Guide v2.4, package app.worldtravelguide.offline) with all
+     site files inside. The website's "Download app" button links to it. After changing website files, rebuild it and replace this file.
    - The Iceland slides (Reykjavik, Jokulsarlon) now use Unsplash photos, so no local files are needed.
 
 7. Greenland (v28)
@@ -48,3 +48,40 @@ World Travel Guide (PWA)
 8. Android app (World Travel Guide, standalone)
    - The app bundles these same files inside the APK (assets/www). After changing the website files, the APK must be rebuilt.
    - Inside the app the background is an animated picture (vid/coverrtropical.webp) that the real video replaces if it starts.
+
+9. Storage limit (v31)
+   - Android app: photos are kept in IndexedDB with a 100 MB limit. New photos are saved sharp (longest side 1280 px). When the
+     limit is reached, the photos opened longest ago are shrunk to small copies (480 px) so they are still remembered, and only if
+     that is not enough are the oldest removed. A shrunk photo becomes sharp again when it is viewed again with internet.
+     A line at the bottom of the page shows the amount saved and has a Clear button. To change the limit edit MAX_BYTES in offline-photos.js.
+   - Website: the service worker keeps the newest 400 photos (MAX_IMAGES in sw.js).
+
+10. Cities, Sleep and Next destination (v30)
+   - data/cities.js: all places with 15,000+ people per country (GeoNames, CC BY 4.0); each guide shows the first 10 and "Show all N cities" with search.
+   - data/sleep.js: Sleep in Wikivoyage style (Budget / Mid-range / Splurge) with rough nightly prices per country.
+   - data/nearby.js: the 5 nearest countries for every country. The "Next destination" section at the end of each guide opens that country's guide when tapped.
+
+11. Compare accommodation (v32)
+   - The Sleep section of every guide ends with four search links (Airbnb, Booking.com, Hostelworld, Agoda) for that country.
+     They are plain links with no tracking or affiliate codes (compareStayHtml in guide.js). In the Android app they open in the browser.
+
+12. Full-screen photos (v33)
+   - Swipe left/right to change photo; download icon (top left); hold the photo 3 seconds (phone) or right-click (PC) for a Download menu.
+   - Website: saves the photo through the browser. Android app: MainActivity registers a small native class (Saver) as
+     window.AndroidSaver, which writes the photo into Pictures / World Travel Guide (Android 10 or newer). If it is not available,
+     the app opens the photo in the browser instead.
+
+13. Release (v34)
+   - TravelGuide.apk in this folder is the latest app, version 2.4 (build 15), signed with the World Travel Guide key.
+     It installs over earlier standalone builds (1.x and 2.x). The old TravelGuide.apk was a different app (a website wrapper with another
+     package name and key), so phones that have it installed must uninstall it first or will have both apps.
+
+14. Religion and cheap flights (v35)
+   - data/religion.js: religion shares for every country (Pew 2020 estimates and national censuses, via Wikipedia "Religions by country").
+     Each guide shows a pie chart, legend and a short text under Talk (religionHtml in guide.js). No images.
+   - Get in now has "Cheap flights": choose the country you fly from (remembered on the device) and get buttons to Google Flights,
+     Skyscanner, Kayak and Momondo for that route (flyLinksHtml in guide.js). They are plain links, no affiliate codes.
+
+15. About page (v36)
+   - About section now has a caution box, the line "Inspired and motivated by Wikivoyage and Wikipedia" (with links) and data credits
+     (Wikipedia and Pew Research Center, GeoNames, Unsplash). Styles are at the end of home.css (.caution, .inspired, .credits).

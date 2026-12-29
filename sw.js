@@ -1,8 +1,8 @@
 // World Travel Guide service worker (relative paths: works at / or in a sub-folder)
-const VERSION = "travel-guide-v28";
+const VERSION = "travel-guide-v36";
 const IMG_CACHE = "travel-guide-images-v1";
 const VIDEO_CACHE = "travel-guide-video-v2";
-const MAX_IMAGES = 1500; // keep every photo you have seen online
+const MAX_IMAGES = 400; // newest 400 photos are kept (older ones are removed so storage stays small)
 const SHELL = [
   "./",
   "./index.html",
@@ -23,6 +23,10 @@ const SHELL = [
   "./data/languages.js",
   "./data/holidays.js",
   "./data/borders.js",
+  "./data/cities.js",
+  "./data/sleep.js",
+  "./data/nearby.js",
+  "./data/religion.js",
   "./data/photos.js",
   "./savedata.js",
   "./pwa.js",
